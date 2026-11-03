@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    
+    <!-- Bluetooth icon -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,24L54,44L44,34L48,30L54,36L54,24M54,84L54,64L44,74L48,78L54,72L54,84M54,24L72,42L54,60L54,48L64,58L54,68L54,84L54,60L72,42L54,24Z"/>
+    
+    <!-- Connection lines (sync symbol) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M32,42 L22,42 M32,54 L22,54 M32,66 L22,66
+                          M76,42 L86,42 M76,54 L86,54 M76,66 L86,66"/>
+</vector>
