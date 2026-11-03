@@ -1,0 +1,108 @@
+# =========================
+# BRIDGE SYNC - Root .gitignore
+# =========================
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# IDE and Editor files
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# Build outputs
+build/
+out/
+dist/
+target/
+
+# Logs
+*.log
+logs/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# =========================
+# Wear OS / Android specific
+# =========================
+bridgesync-wearos/.gradle/
+bridgesync-wearos/**/build/
+bridgesync-wearos/local.properties
+bridgesync-wearos/.idea/
+bridgesync-wearos/*.iml
+bridgesync-wearos/captures/
+bridgesync-wearos/.externalNativeBuild/
+bridgesync-wearos/.cxx/
+bridgesync-wearos/app/release/
+bridgesync-wearos/app/debug/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# =========================
+# iOS / Xcode specific
+# =========================
+BridgeSynciOS/**/DerivedData/
+BridgeSynciOS/**/*.xcworkspace/xcuserdata/
+BridgeSynciOS/**/*.xcodeproj/xcuserdata/
+BridgeSynciOS/**/*.xcodeproj/project.xcworkspace/
+BridgeSynciOS/**/Pods/
+BridgeSynciOS/**/Podfile.lock
+BridgeSynciOS/**/*.pbxuser
+BridgeSynciOS/**/*.mode1v3
+BridgeSynciOS/**/*.mode2v3
+BridgeSynciOS/**/*.perspectivev3
+BridgeSynciOS/**/*.moved-aside
+BridgeSynciOS/**/xcuserdata/
+*.xcuserstate
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+BridgeSynciOS/.build/
+BridgeSynciOS/Package.resolved
+
+# Fastlane
+BridgeSynciOS/fastlane/report.xml
+BridgeSynciOS/fastlane/Preview.html
+BridgeSynciOS/fastlane/screenshots/
+BridgeSynciOS/fastlane/test_output/
+
+# =========================
+# Secrets and credentials
+# =========================
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.provisionprofile
+google-services.json
+GoogleService-Info.plist
+secrets.properties
+keystore.properties
+
+# =========================
+# Testing
+# =========================
+coverage/
+*.coverage
+.nyc_output/
+test-results/
