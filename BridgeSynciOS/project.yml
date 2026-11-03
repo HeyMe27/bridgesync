@@ -1,0 +1,73 @@
+name: BridgeSync
+options:
+  bundleIdPrefix: com.bridgesync
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "15.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  BridgeSync:
+    type: application
+    platform: iOS
+    sources:
+      - BridgeSync
+    settings:
+      base:
+        INFOPLIST_FILE: BridgeSync/Resources/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.bridgesync.ios
+        CODE_SIGN_ENTITLEMENTS: BridgeSync/Supporting/BridgeSync.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: BridgeSync/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: BridgeSync
+        CFBundleName: BridgeSync
+        UILaunchScreen:
+          UIColorName: LaunchScreenBackground
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIBackgroundModes:
+          - bluetooth-central
+        NSBluetoothAlwaysUsageDescription: "BridgeSync uses Bluetooth to communicate with your Galaxy Watch for health sync and notifications."
+        NSBluetoothPeripheralUsageDescription: "BridgeSync uses Bluetooth to communicate with your Galaxy Watch."
+        NSHealthShareUsageDescription: "BridgeSync reads health data to display your activity."
+        NSHealthUpdateUsageDescription: "BridgeSync writes health data received from your Galaxy Watch to Apple Health."
+    entitlements:
+      path: BridgeSync/Supporting/BridgeSync.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.background-delivery: true
+
+  BridgeSyncTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - BridgeSyncTests
+    dependencies:
+      - target: BridgeSync
+
+schemes:
+  BridgeSync:
+    build:
+      targets:
+        BridgeSync: all
+        BridgeSyncTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - BridgeSyncTests
+    archive:
+      config: Release
