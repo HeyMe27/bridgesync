@@ -106,7 +106,82 @@ struct FeaturesSection: View {
                 subtitle: "Via Apple Media Service",
                 status: .available
             )
+            
+            Text("Bridge Features")
+                .font(.headline)
+                .foregroundColor(.secondary)
+                .padding(.top, 8)
+            
+            NavigationLink {
+                BridgeControlView()
+            } label: {
+                FeatureRowContent(
+                    icon: "rectangle.on.rectangle",
+                    title: "BridgeControl",
+                    subtitle: "Dashboard & Find Phone",
+                    status: .available
+                )
+            }
+            
+            NavigationLink {
+                BridgeRemoteView()
+            } label: {
+                FeatureRowContent(
+                    icon: "camera.fill",
+                    title: "BridgeRemote",
+                    subtitle: "Camera & Music Remote",
+                    status: .available
+                )
+            }
+            
+            NavigationLink {
+                BridgeMapsView()
+            } label: {
+                FeatureRowContent(
+                    icon: "map.fill",
+                    title: "BridgeMaps",
+                    subtitle: "Turn-by-Turn Navigation",
+                    status: .available
+                )
+            }
         }
+    }
+}
+
+struct FeatureRowContent: View {
+    let icon: String
+    let title: String
+    let subtitle: String
+    let status: FeatureRow.FeatureStatus
+    
+    var body: some View {
+        HStack {
+            Image(systemName: icon)
+                .foregroundColor(.blue)
+                .frame(width: 30)
+            
+            VStack(alignment: .leading) {
+                Text(title)
+                    .font(.subheadline)
+                    .foregroundColor(.primary)
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+            
+            Spacer()
+            
+            Circle()
+                .fill(status.color)
+                .frame(width: 8, height: 8)
+            
+            Image(systemName: "chevron.right")
+                .font(.caption)
+                .foregroundColor(.gray)
+        }
+        .padding()
+        .background(Color(.systemGray6))
+        .cornerRadius(8)
     }
 }
 

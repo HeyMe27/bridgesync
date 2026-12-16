@@ -186,4 +186,62 @@ object BleConstants {
 
     // Notification deduplication
     const val NOTIFICATION_DEDUPE_WINDOW_MS = 60_000L
+
+    // ========================================
+    // BridgeControl Commands (Phone Status & Control)
+    // ========================================
+    
+    const val CMD_PHONE_STATUS_REQUEST: Byte = 0x20
+    const val CMD_PHONE_STATUS_UPDATE: Byte = 0x21
+    const val CMD_FIND_PHONE_START: Byte = 0x22
+    const val CMD_FIND_PHONE_STOP: Byte = 0x23
+    const val CMD_SYNC_REQUEST: Byte = 0x25
+    const val CMD_SYNC_STATUS: Byte = 0x26
+
+    // ========================================
+    // BridgeRemote Commands (Camera & Music)
+    // ========================================
+    
+    const val CMD_CAMERA_OPEN: Byte = 0x30
+    const val CMD_CAMERA_CAPTURE: Byte = 0x31
+    const val CMD_CAMERA_SWITCH: Byte = 0x32
+    const val CMD_CAMERA_TIMER: Byte = 0x33
+    const val CMD_CAMERA_STATUS: Byte = 0x34
+    const val CMD_CAMERA_CLOSE: Byte = 0x35
+
+    // ========================================
+    // BridgeMaps Commands (Navigation)
+    // ========================================
+    
+    const val CMD_NAV_START: Byte = 0x40
+    const val CMD_NAV_UPDATE: Byte = 0x41
+    const val CMD_NAV_STOP: Byte = 0x42
+    const val CMD_NAV_PAUSE: Byte = 0x43
+    const val CMD_NAV_RESUME: Byte = 0x44
+
+    // ========================================
+    // Camera Status Codes
+    // ========================================
+    
+    const val CAMERA_STATUS_READY: Byte = 0x00
+    const val CAMERA_STATUS_CAPTURING: Byte = 0x01
+    const val CAMERA_STATUS_CAPTURED: Byte = 0x02
+    const val CAMERA_STATUS_ERROR: Byte = 0x03
+    const val CAMERA_STATUS_CLOSED: Byte = 0x04
+
+    // ========================================
+    // Navigation Turn Directions
+    // ========================================
+    
+    const val NAV_DIRECTION_STRAIGHT: Byte = 0
+    const val NAV_DIRECTION_SLIGHT_RIGHT: Byte = 1
+    const val NAV_DIRECTION_RIGHT: Byte = 2
+    const val NAV_DIRECTION_SHARP_RIGHT: Byte = 3
+    const val NAV_DIRECTION_U_TURN_RIGHT: Byte = 4
+    const val NAV_DIRECTION_U_TURN_LEFT: Byte = 5
+    const val NAV_DIRECTION_SHARP_LEFT: Byte = 6
+    const val NAV_DIRECTION_LEFT: Byte = 7
+    const val NAV_DIRECTION_SLIGHT_LEFT: Byte = 8
+    const val NAV_DIRECTION_ARRIVE: Byte = 9
+    const val NAV_DIRECTION_ROUNDABOUT: Byte = 10
 }

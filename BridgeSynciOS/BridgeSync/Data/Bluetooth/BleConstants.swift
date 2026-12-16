@@ -57,6 +57,7 @@ enum BleConstants {
     // MARK: - Command IDs
     
     enum CommandID: UInt8 {
+        // Basic commands
         case ping = 0x01
         case requestHealthSnapshot = 0x02
         case startHeartRateStreaming = 0x03
@@ -65,6 +66,28 @@ enum BleConstants {
         case findPhone = 0x06
         case setNotificationFilter = 0x10
         case getNotificationFilter = 0x11
+        
+        // BridgeControl - Phone Status (0x20-0x2F)
+        case phoneStatusRequest = 0x20
+        case phoneStatusResponse = 0x21
+        case findPhoneStart = 0x22
+        case findPhoneStop = 0x23
+        case findPhoneAck = 0x24
+        
+        // BridgeRemote - Camera (0x30-0x3F)
+        case cameraOpen = 0x30
+        case cameraCapture = 0x31
+        case cameraSwitchLens = 0x32
+        case cameraClose = 0x33
+        case cameraSetTimer = 0x34
+        case cameraStatus = 0x35
+        
+        // BridgeMaps - Navigation (0x40-0x4F)
+        case navStart = 0x40
+        case navUpdate = 0x41
+        case navPause = 0x42
+        case navResume = 0x43
+        case navStop = 0x44
     }
     
     // MARK: - Status Codes
@@ -78,5 +101,31 @@ enum BleConstants {
         case busy = 0x05
         case notSupported = 0x06
         case error = 0xFF
+    }
+    
+    // MARK: - Camera Status
+    
+    enum CameraStatus: UInt8 {
+        case closed = 0x00
+        case ready = 0x01
+        case capturing = 0x02
+        case processing = 0x03
+        case error = 0xFF
+    }
+    
+    // MARK: - Navigation Directions
+    
+    enum NavDirection: UInt8 {
+        case straight = 0
+        case slightRight = 1
+        case right = 2
+        case sharpRight = 3
+        case uTurnRight = 4
+        case uTurnLeft = 5
+        case sharpLeft = 6
+        case left = 7
+        case slightLeft = 8
+        case arrive = 9
+        case roundabout = 10
     }
 }

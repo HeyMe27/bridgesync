@@ -37,6 +37,12 @@ class BluetoothManager: NSObject, ObservableObject {
     // State restoration identifier
     private static let restorationIdentifier = "BridgeSyncCentral"
     
+    // MARK: - Bridge Feature Managers
+    
+    let phoneStatusManager = PhoneStatusManager()
+    let cameraRemoteManager = CameraRemoteManager()
+    let navigationManager = NavigationManager()
+    
     // MARK: - Initialization
     
     override init() {
@@ -52,6 +58,23 @@ class BluetoothManager: NSObject, ObservableObject {
             queue: nil,
             options: options
         )
+        
+        // Setup callbacks for managers
+        setupManagerCallbacks()
+    }
+    
+    private func setupManagerCallbacks() {
+        phoneStatusManager.onStatusUpdate = { [weak self] data in
+            self?.sendData(data)
+        }
+        
+        cameraRemoteManager.onStatusUpdate = { [weak self] data in
+            self?.sendData(data)
+        }
+        
+        navigationManager.onNavigationUpdate = { [weak self] data in
+            self?.sendData(data)
+        }
     }
     
     // MARK: - Public API
@@ -83,9 +106,16 @@ class BluetoothManager: NSObject, ObservableObject {
         scanTimer?.invalidate()
         scanTimer = Timer.scheduledTimer(withTimeInterval: BleConstants.scanTimeout, repeats: false) { [weak self] _ in
             Task { @MainActor in
-                self?.stopScanning()
-                if self?.discoveredWatches.isEmpty == true {
-                    self?.connectionState = .error(message: "No watch found")
+                guard let self = self else { return }
+                
+                // Only act if still scanning (user might have manually stopped or connected)
+                guard case .scanning = self.connectionState else {
+                    return
+                }
+                
+                self.stopScanning()
+                if self.discoveredWatches.isEmpty {
+                    self.connectionState = .error(message: "No watch found")
                 }
             }
         }
@@ -98,6 +128,7 @@ class BluetoothManager: NSObject, ObservableObject {
         scanTimer = nil
         centralManager.stopScan()
         
+        // Only update state if still scanning (avoid overwriting other states)
         if case .scanning = connectionState {
             connectionState = .disconnected
         }
@@ -196,6 +227,42 @@ class BluetoothManager: NSObject, ObservableObject {
         return data
     }
     
+    /// Send raw data to watch via response characteristic
+    private func sendData(_ data: Data) {
+        guard let char = responseChar ?? commandChar else {
+            logger.warning("No characteristic available to send data")
+            return
+        }
+        
+        connectedPeripheral?.writeValue(data, for: char, type: .withResponse)
+        logger.debug("Sent \(data.count) bytes to watch")
+    }
+    
+    /// Handle incoming command from watch
+    private func handleIncomingCommand(_ data: Data) {
+        guard !data.isEmpty else { return }
+        
+        let commandId = data[0]
+        
+        // Route to appropriate manager based on command ID
+        switch commandId {
+        // Phone Status commands (0x20-0x2F)
+        case 0x20...0x2F:
+            phoneStatusManager.handleCommand(data)
+            
+        // Camera commands (0x30-0x3F)
+        case 0x30...0x3F:
+            cameraRemoteManager.handleCommand(data)
+            
+        // Navigation commands (0x40-0x4F)
+        case 0x40...0x4F:
+            navigationManager.handleCommand(data)
+            
+        default:
+            logger.debug("Unhandled command: \(commandId)")
+        }
+    }
+    
     private func parseHealthSnapshot(_ data: Data) -> HealthSnapshot? {
         guard data.count >= 21 else { return nil }
         
@@ -245,13 +312,13 @@ extension BluetoothManager: CBCentralManagerDelegate {
                     if peripheral.state == .connected {
                         connectedPeripheral = peripheral
                         peripheral.delegate = self
-                        connectionState = .connected(device: ConnectedWatch(
-                            identifier: peripheral.identifier,
-                            name: peripheral.name,
-                            protocolVersion: nil,
-                            supportedFeatures: 0,
-                            lastCommunication: Date()
-                        ))
+                        
+                        // Re-discover services to restore characteristic references
+                        peripheral.discoverServices([BleConstants.bridgeSyncServiceUUID])
+                        
+                        // Set temporary connected state - will be updated after service discovery
+                        connectionState = .connecting(deviceName: peripheral.name)
+                        logger.info("Restoring connection to \(peripheral.name ?? "watch"), rediscovering services...")
                     }
                 }
             }
@@ -433,8 +500,8 @@ extension BluetoothManager: CBPeripheralDelegate {
                 }
                 
             case BleConstants.responseUUID:
-                logger.info("Command response received: \(data.count) bytes")
-                // TODO: Parse command response
+                logger.info("Command received: \(data.count) bytes")
+                handleIncomingCommand(data)
                 
             default:
                 break

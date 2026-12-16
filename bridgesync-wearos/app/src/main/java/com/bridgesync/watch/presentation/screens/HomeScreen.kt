@@ -6,12 +6,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.wear.compose.material.*
-import com.bridgesync.watch.R
 import com.bridgesync.watch.domain.model.ConnectionState
 import com.bridgesync.watch.presentation.theme.BridgeSyncBlue
 import com.bridgesync.watch.presentation.theme.BridgeSyncGreen
@@ -24,7 +22,13 @@ import com.bridgesync.watch.presentation.viewmodel.HomeViewModel
 @Composable
 fun HomeScreen(
     onNavigateToConnection: () -> Unit,
+    onNavigateToNotifications: () -> Unit = {},
+    onNavigateToMedia: () -> Unit = {},
+    onNavigateToHealth: () -> Unit = {},
     onNavigateToSettings: () -> Unit,
+    onNavigateToControl: () -> Unit = {},
+    onNavigateToRemote: () -> Unit = {},
+    onNavigateToNavigation: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val connectionState by viewModel.connectionState.collectAsState()
@@ -106,7 +110,7 @@ fun HomeScreen(
                     FeatureChip(
                         label = "Notifications",
                         enabled = connected.ancsAvailable,
-                        onClick = { /* TODO: Navigate to notifications */ }
+                        onClick = onNavigateToNotifications
                     )
                 }
 
@@ -114,7 +118,7 @@ fun HomeScreen(
                     FeatureChip(
                         label = "Media Control",
                         enabled = connected.amsAvailable,
-                        onClick = { /* TODO: Navigate to media */ }
+                        onClick = onNavigateToMedia
                     )
                 }
 
@@ -122,7 +126,44 @@ fun HomeScreen(
                     FeatureChip(
                         label = "Health Sync",
                         enabled = true,
-                        onClick = { /* TODO: Navigate to health */ }
+                        onClick = onNavigateToHealth
+                    )
+                }
+
+                // New feature modules
+                item {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Bridge Features",
+                        style = MaterialTheme.typography.caption1,
+                        color = Color.Gray
+                    )
+                }
+
+                item {
+                    FeatureChip(
+                        label = "BridgeControl",
+                        enabled = true,
+                        onClick = onNavigateToControl,
+                        description = "Dashboard & Find Phone"
+                    )
+                }
+
+                item {
+                    FeatureChip(
+                        label = "BridgeRemote",
+                        enabled = true,
+                        onClick = onNavigateToRemote,
+                        description = "Camera & Music"
+                    )
+                }
+
+                item {
+                    FeatureChip(
+                        label = "BridgeMaps",
+                        enabled = true,
+                        onClick = onNavigateToNavigation,
+                        description = "Turn-by-Turn Nav"
                     )
                 }
             }
@@ -221,7 +262,8 @@ private fun ConnectionIcon(state: ConnectionState) {
 private fun FeatureChip(
     label: String,
     enabled: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    description: String? = null
 ) {
     Chip(
         onClick = onClick,
@@ -229,7 +271,7 @@ private fun FeatureChip(
         label = { Text(label) },
         secondaryLabel = {
             Text(
-                text = if (enabled) "Available" else "Unavailable",
+                text = description ?: if (enabled) "Available" else "Unavailable",
                 color = if (enabled) BridgeSyncGreen else Color.Gray
             )
         },
