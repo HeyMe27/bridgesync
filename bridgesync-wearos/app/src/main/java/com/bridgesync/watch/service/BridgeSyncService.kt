@@ -10,7 +10,10 @@ import com.bridgesync.watch.BridgeSyncApplication
 import com.bridgesync.watch.MainActivity
 import com.bridgesync.watch.R
 import com.bridgesync.watch.data.ble.BleManager
+import com.bridgesync.watch.data.ble.GattServerManager
+import com.bridgesync.watch.data.health.HealthServicesManager
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.*
 import javax.inject.Inject
 
 /**
@@ -18,12 +21,26 @@ import javax.inject.Inject
  * 
  * This service runs in the foreground to ensure the BLE connection
  * remains active even when the app is in the background.
+ * 
+ * Responsibilities:
+ * - Keep BLE connection alive
+ * - Run GATT server for iPhone to connect
+ * - Collect health data passively
+ * - Forward health updates to GATT server
  */
 @AndroidEntryPoint
 class BridgeSyncService : Service() {
 
     @Inject
     lateinit var bleManager: BleManager
+
+    @Inject
+    lateinit var gattServerManager: GattServerManager
+
+    @Inject
+    lateinit var healthServicesManager: HealthServicesManager
+
+    private val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     companion object {
         private const val NOTIFICATION_ID = 1
@@ -32,6 +49,39 @@ class BridgeSyncService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        
+        // Start GATT server for iPhone to connect
+        gattServerManager.start()
+        
+        // Initialize health services
+        serviceScope.launch {
+            healthServicesManager.initialize()
+            healthServicesManager.startPassiveCollection()
+        }
+        
+        // Forward health updates to GATT server
+        serviceScope.launch {
+            healthServicesManager.currentSnapshot.collect { snapshot ->
+                gattServerManager.updateHealthSnapshot(snapshot)
+            }
+        }
+        
+        // Forward live heart rate updates
+        serviceScope.launch {
+            healthServicesManager.liveHeartRate.collect { heartRate ->
+                gattServerManager.notifyHeartRate(heartRate)
+            }
+        }
+        
+        // Set up find phone callback
+        gattServerManager.onFindPhoneRequested = {
+            // TODO: Show notification with sound/vibration on iPhone
+            // This is handled by the iPhone app when it receives the command
+        }
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
@@ -50,7 +100,22 @@ class BridgeSyncService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        
+        // Cleanup in correct order: health first, then BLE components
+        // Use runBlocking to ensure cleanup completes before service dies
+        kotlinx.coroutines.runBlocking {
+            try {
+                healthServicesManager.cleanup()
+            } catch (e: Exception) {
+                android.util.Log.e("BridgeSyncService", "Error cleaning up health services", e)
+            }
+        }
+        
+        gattServerManager.stop()
         bleManager.cleanup()
+        
+        // Cancel scope last, after all cleanup is done
+        serviceScope.cancel()
     }
 
     private fun createNotification(): Notification {

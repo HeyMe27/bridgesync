@@ -86,6 +86,10 @@ dependencies {
     // Health Services (for health data collection)
     implementation("androidx.health:health-services-client:1.0.0-rc01")
 
+    // Watch Face Complications
+    implementation("androidx.wear.watchface:watchface-complications-data-source:1.2.1")
+    implementation("androidx.wear.watchface:watchface-complications-data-source-ktx:1.2.1")
+
     // Room for local storage
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")

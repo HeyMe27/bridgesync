@@ -25,7 +25,7 @@ import com.bridgesync.watch.presentation.viewmodel.ConnectionViewModel
  */
 @Composable
 fun ConnectionScreen(
-    onBackClick: () -> Unit,
+    onNavigateBack: () -> Unit,
     viewModel: ConnectionViewModel = hiltViewModel()
 ) {
     val connectionState by viewModel.connectionState.collectAsState()

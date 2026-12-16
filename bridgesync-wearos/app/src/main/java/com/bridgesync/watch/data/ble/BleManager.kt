@@ -7,8 +7,10 @@ import android.content.Context
 import android.os.Build
 import android.os.ParcelUuid
 import android.util.Log
+import com.bridgesync.watch.domain.model.AncsNotification
 import com.bridgesync.watch.domain.model.ConnectionState
 import com.bridgesync.watch.domain.model.DiscoveredDevice
+import com.bridgesync.watch.domain.model.MediaState
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -42,6 +44,10 @@ class BleManager @Inject constructor(
     private var bluetoothLeScanner: BluetoothLeScanner? = null
     private var bluetoothGatt: BluetoothGatt? = null
     
+    // ANCS and AMS clients
+    private val ancsClient = AncsClient()
+    private val amsClient = AmsClient()
+    
     // State management
     private val _connectionState = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected)
     val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
@@ -51,6 +57,12 @@ class BleManager @Inject constructor(
 
     private val _isScanning = MutableStateFlow(false)
     val isScanning: StateFlow<Boolean> = _isScanning.asStateFlow()
+
+    // Expose ANCS notifications
+    val notifications: SharedFlow<AncsNotification> = ancsClient.notifications
+    
+    // Expose AMS media state
+    val mediaState: StateFlow<MediaState> = amsClient.mediaState
 
     // Reconnection state
     private var reconnectAttempt = 0
@@ -94,13 +106,7 @@ class BleManager @Inject constructor(
         _connectionState.value = ConnectionState.Scanning
         _isScanning.value = true
 
-        val scanFilters = listOf(
-            // Scan for devices advertising ANCS service (indicates iOS)
-            ScanFilter.Builder()
-                .setServiceUuid(ParcelUuid(BleConstants.ANCS_SERVICE_UUID))
-                .build()
-        )
-
+        // Use a single scan with both filtered and name-based detection
         val scanSettings = ScanSettings.Builder()
             .setScanMode(ScanSettings.SCAN_MODE_BALANCED)
             .setCallbackType(ScanSettings.CALLBACK_TYPE_ALL_MATCHES)
@@ -108,13 +114,9 @@ class BleManager @Inject constructor(
             .build()
 
         try {
-            // First try filtered scan for ANCS devices
-            bluetoothLeScanner?.startScan(scanFilters, scanSettings, scanCallback)
-            Log.d(TAG, "Started filtered BLE scan for ANCS devices")
-
-            // Also start unfiltered scan to find any iOS devices
-            bluetoothLeScanner?.startScan(unfilteredScanCallback)
-            Log.d(TAG, "Started unfiltered BLE scan")
+            // Single scan - we'll filter results in the callback
+            bluetoothLeScanner?.startScan(null, scanSettings, unifiedScanCallback)
+            Log.d(TAG, "Started BLE scan for iOS devices")
 
             // Set scan timeout
             scanTimeoutJob?.cancel()
@@ -140,8 +142,7 @@ class BleManager @Inject constructor(
         scanTimeoutJob = null
         
         try {
-            bluetoothLeScanner?.stopScan(scanCallback)
-            bluetoothLeScanner?.stopScan(unfilteredScanCallback)
+            bluetoothLeScanner?.stopScan(unifiedScanCallback)
         } catch (e: Exception) {
             Log.e(TAG, "Error stopping scan", e)
         }
@@ -174,6 +175,10 @@ class BleManager @Inject constructor(
         targetDeviceAddress = null
         reconnectAttempt = 0
 
+        // Disconnect ANCS and AMS clients
+        ancsClient.disconnect()
+        amsClient.disconnect()
+
         bluetoothGatt?.let { gatt ->
             gatt.disconnect()
             gatt.close()
@@ -191,6 +196,36 @@ class BleManager @Inject constructor(
         stopScan()
         disconnect()
         scope.cancel()
+    }
+
+    // ========================================
+    // Media Control API (delegates to AmsClient)
+    // ========================================
+
+    fun playMedia() = amsClient.play()
+    fun pauseMedia() = amsClient.pause()
+    fun togglePlayPause() = amsClient.togglePlayPause()
+    fun nextTrack() = amsClient.nextTrack()
+    fun previousTrack() = amsClient.previousTrack()
+    fun volumeUp() = amsClient.volumeUp()
+    fun volumeDown() = amsClient.volumeDown()
+
+    // ========================================
+    // Notification Action API (delegates to AncsClient)
+    // ========================================
+
+    /**
+     * Perform positive action on notification (e.g., answer call)
+     */
+    fun performPositiveAction(notificationUid: Long) {
+        ancsClient.performNotificationAction(notificationUid, isPositive = true)
+    }
+
+    /**
+     * Perform negative action on notification (e.g., dismiss)
+     */
+    fun performNegativeAction(notificationUid: Long) {
+        ancsClient.performNotificationAction(notificationUid, isPositive = false)
     }
 
     // ========================================
@@ -231,6 +266,7 @@ class BleManager @Inject constructor(
         if (reconnectAttempt >= BleConstants.MAX_RECONNECT_ATTEMPTS) {
             Log.w(TAG, "Max reconnection attempts reached")
             _connectionState.value = ConnectionState.Error("Connection failed after ${BleConstants.MAX_RECONNECT_ATTEMPTS} attempts")
+            targetDeviceAddress = null  // Clear to prevent further attempts
             return
         }
 
@@ -246,41 +282,56 @@ class BleManager @Inject constructor(
         reconnectJob?.cancel()
         reconnectJob = scope.launch {
             delay(delay)
+            
+            // Verify target address still set (user might have disconnected)
+            if (targetDeviceAddress == null) {
+                Log.d(TAG, "Reconnect cancelled - target address cleared")
+                return@launch
+            }
+            
             val device = bluetoothAdapter?.getRemoteDevice(targetAddress)
-            connectToDevice(targetAddress, device?.name)
+            if (device == null) {
+                Log.w(TAG, "Device not available for reconnection")
+                scheduleReconnect()  // Try again
+                return@launch
+            }
+            
+            connectToDevice(targetAddress, device.name)
         }
     }
 
     // ========================================
-    // Scan Callbacks
+    // Scan Callback (Unified)
     // ========================================
 
-    private val scanCallback = object : ScanCallback() {
+    private val unifiedScanCallback = object : ScanCallback() {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
-            handleScanResult(result, isAncsDevice = true)
-        }
-
-        override fun onBatchScanResults(results: List<ScanResult>) {
-            results.forEach { handleScanResult(it, isAncsDevice = true) }
-        }
-
-        override fun onScanFailed(errorCode: Int) {
-            Log.e(TAG, "Filtered scan failed with error: $errorCode")
-        }
-    }
-
-    private val unfilteredScanCallback = object : ScanCallback() {
-        override fun onScanResult(callbackType: Int, result: ScanResult) {
-            // Only add if it looks like an iOS device
-            val name = result.device.name ?: return
-            if (name.contains("iPhone", ignoreCase = true) || 
-                name.contains("iPad", ignoreCase = true)) {
-                handleScanResult(result, isAncsDevice = false)
+            val name = result.device.name
+            val serviceUuids = result.scanRecord?.serviceUuids?.map { it.uuid } ?: emptyList()
+            
+            // Check if device advertises ANCS service
+            val hasAncs = BleConstants.ANCS_SERVICE_UUID in serviceUuids
+            
+            // Check if device name suggests iOS device
+            val isIosDevice = name?.let {
+                it.contains("iPhone", ignoreCase = true) || 
+                it.contains("iPad", ignoreCase = true)
+            } ?: false
+            
+            // Accept if either condition is met
+            if (hasAncs || isIosDevice) {
+                handleScanResult(result, isAncsDevice = hasAncs)
             }
         }
 
+        override fun onBatchScanResults(results: List<ScanResult>) {
+            results.forEach { onScanResult(0, it) }
+        }
+
         override fun onScanFailed(errorCode: Int) {
-            Log.e(TAG, "Unfiltered scan failed with error: $errorCode")
+            Log.e(TAG, "Scan failed with error: $errorCode")
+            _connectionState.value = ConnectionState.Error("Scan failed (error $errorCode)")
+            _isScanning.value = false
         }
     }
 
@@ -384,9 +435,15 @@ class BleManager @Inject constructor(
                 amsAvailable = amsService != null
             )
 
-            // Subscribe to ANCS notifications if available
+            // Initialize ANCS client if available
             if (ancsService != null) {
+                ancsClient.initialize(gatt, ancsService)
                 subscribeToAncs(gatt, ancsService)
+            }
+
+            // Initialize AMS client if available
+            if (amsService != null) {
+                amsClient.initialize(gatt, amsService)
             }
         }
 
@@ -472,29 +529,18 @@ class BleManager @Inject constructor(
     }
 
     private fun handleAncsNotificationSource(data: ByteArray) {
-        if (data.size < 8) return
-
-        val eventId = data[0]
-        val eventFlags = data[1]
-        val categoryId = data[2]
-        val categoryCount = data[3]
-        val notificationUid = bytesToUInt32(data, 4)
-
-        Log.d(TAG, "ANCS Notification: event=$eventId, category=$categoryId, uid=$notificationUid")
-
-        // TODO: Request notification attributes via Control Point
-        // TODO: Emit notification to UI
+        // Delegate to AncsClient for full processing
+        ancsClient.handleNotificationSource(data)
     }
 
     private fun handleAncsDataSource(data: ByteArray) {
-        Log.d(TAG, "ANCS Data Source received ${data.size} bytes")
-        // TODO: Parse fragmented attribute response
-        // TODO: Assemble complete notification and emit to UI
+        // Delegate to AncsClient for fragment assembly
+        ancsClient.handleDataSource(data)
     }
 
     private fun handleAmsEntityUpdate(data: ByteArray) {
-        Log.d(TAG, "AMS Entity Update received ${data.size} bytes")
-        // TODO: Parse media state and emit to UI
+        // Delegate to AmsClient for media state parsing
+        amsClient.handleEntityUpdate(data)
     }
 
     // ========================================

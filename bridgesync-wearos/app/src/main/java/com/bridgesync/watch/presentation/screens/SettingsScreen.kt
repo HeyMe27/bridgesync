@@ -15,7 +15,7 @@ import com.bridgesync.watch.presentation.theme.BridgeSyncBlue
  */
 @Composable
 fun SettingsScreen(
-    onBackClick: () -> Unit
+    onNavigateBack: () -> Unit
 ) {
     val scalingLazyListState = rememberScalingLazyListState()
 

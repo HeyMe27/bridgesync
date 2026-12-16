@@ -41,7 +41,9 @@ class ConnectionViewModel @Inject constructor(
         val requiredPermissions = buildList {
             add(Manifest.permission.BLUETOOTH_SCAN)
             add(Manifest.permission.BLUETOOTH_CONNECT)
+            add(Manifest.permission.BLUETOOTH_ADVERTISE)  // Required for GATT server
             add(Manifest.permission.ACCESS_FINE_LOCATION)
+            add(Manifest.permission.BODY_SENSORS)  // Required for health data
         }
 
         _permissionsGranted.value = requiredPermissions.all { permission ->

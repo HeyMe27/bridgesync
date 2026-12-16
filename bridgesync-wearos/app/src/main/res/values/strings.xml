@@ -47,4 +47,13 @@
     <string name="settings_health">Health Sync</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version %1$s</string>
+    
+    <!-- Complications -->
+    <string name="complication_bridgesync_label">BridgeSync Status</string>
+    <string name="complication_heart_rate_label">Heart Rate</string>
+    <string name="complication_steps_label">Steps</string>
+    <string name="complication_connected">Connected</string>
+    <string name="complication_disconnected">Disconnected</string>
+    <string name="complication_syncing">Syncing</string>
+    <string name="complication_bpm">bpm</string>
 </resources>
