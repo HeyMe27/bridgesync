@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.wear.watchface.complications.rendering.ComplicationDrawable
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:backgroundColor="#00000000"
+    app:textColor="#FFFFFF"
+    app:titleColor="#888888"
+    app:iconColor="#4FC3F7"
+    app:textSize="14sp"
+    app:titleSize="12sp"
+    app:borderColor="#4FC3F7"
+    app:borderRadius="8dp"
+    app:borderWidth="1dp"
+    app:borderStyle="none"
+    app:rangedValuePrimaryColor="#4FC3F7"
+    app:rangedValueSecondaryColor="#333344"
+    app:rangedValueRingWidth="4dp"
+    app:highlightColor="#4FC3F7">
+
+    <ambient
+        app:backgroundColor="#00000000"
+        app:textColor="#AAAAAA"
+        app:titleColor="#666666"
+        app:iconColor="#AAAAAA"
+        app:borderColor="#444444"
+        app:rangedValuePrimaryColor="#AAAAAA"
+        app:rangedValueSecondaryColor="#333333" />
+
+</androidx.wear.watchface.complications.rendering.ComplicationDrawable>

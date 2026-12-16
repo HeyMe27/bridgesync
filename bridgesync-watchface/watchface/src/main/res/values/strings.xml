@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BridgeSync Watch Face</string>
+    <string name="watchface_name">BridgeSync</string>
+    <string name="watchface_editor">Customize BridgeSync</string>
+    <string name="watchface_description">A modern watch face designed for BridgeSync with health and connection status complications</string>
+    
+    <!-- Complication slot names -->
+    <string name="complication_top">Top</string>
+    <string name="complication_left">Left</string>
+    <string name="complication_right">Right</string>
+    <string name="complication_bottom">Bottom</string>
+    
+    <!-- Style options -->
+    <string name="style_color">Accent Color</string>
+    <string name="style_color_cyan">Cyan</string>
+    <string name="style_color_blue">Blue</string>
+    <string name="style_color_green">Green</string>
+    <string name="style_color_orange">Orange</string>
+    <string name="style_color_pink">Pink</string>
+</resources>

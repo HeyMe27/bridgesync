@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    
+    <!-- Background circle -->
+    <path
+        android:fillColor="#1A1A2E"
+        android:pathData="M24,24m-23,0a23,23 0,1 1,46 0a23,23 0,1 1,-46 0"/>
+    
+    <!-- Outer ring -->
+    <path
+        android:strokeColor="#4FC3F7"
+        android:strokeWidth="2"
+        android:pathData="M24,24m-21,0a21,21 0,1 1,42 0a21,21 0,1 1,-42 0"/>
+    
+    <!-- Bridge arc (BridgeSync branding) -->
+    <path
+        android:fillColor="#4FC3F7"
+        android:pathData="M12,30c0,-6.63 5.37,-12 12,-12s12,5.37 12,30h-3c0,-4.97 -4.03,-9 -9,-9s-9,4.03 -9,9H12z"/>
+    
+    <!-- Center dot -->
+    <path
+        android:fillColor="#4FC3F7"
+        android:pathData="M24,24m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0"/>
+    
+    <!-- Hour hand indicator -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M23,12h2v10h-2z"/>
+    
+    <!-- Minute hand indicator -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M23,10h2v14h-2z"/>
+</vector>
