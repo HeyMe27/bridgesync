@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BridgeSync WearOS - UI Mockup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a2e;
+            min-height: 100vh;
+            padding: 40px;
+            color: white;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2196F3;
+            margin-bottom: 40px;
+        }
+
+        .screens-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        .screen-wrapper {
+            text-align: center;
+        }
+
+        .screen-label {
+            color: #888;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        /* Watch frame */
+        .watch {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: #000;
+            border: 8px solid #333;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .watch-screen {
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Vignette effect */
+        .watch::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle, transparent 60%, rgba(0,0,0,0.4) 100%);
+            pointer-events: none;
+        }
+
+        /* Common elements */
+        .time {
+            font-size: 10px;
+            color: #888;
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2196F3;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-dot.green { background: #4CAF50; }
+        .status-dot.red { background: #F44336; }
+        .status-dot.blue { background: #2196F3; }
+        .status-dot.gray { background: #666; }
+
+        .chip {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 8px 12px;
+            margin: 4px 0;
+            width: 90%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+        }
+
+        .chip.primary {
+            background: rgba(33, 150, 243, 0.3);
+        }
+
+        .chip.success {
+            background: rgba(76, 175, 80, 0.3);
+        }
+
+        .chip-icon {
+            font-size: 14px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 10px;
+            width: 90%;
+            margin: 5px 0;
+        }
+
+        .btn {
+            background: #2196F3;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 20px;
+            color: white;
+            font-size: 11px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .btn.secondary {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .btn.danger {
+            background: #F44336;
+        }
+
+        .btn-round {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .btn-round.primary {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-round.secondary {
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+
+        /* Screen-specific styles */
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            padding: 3px 0;
+            font-size: 10px;
+        }
+
+        .metric-value {
+            color: #4CAF50;
+            font-weight: 600;
+        }
+
+        .notification-item {
+            background: rgba(255,255,255,0.08);
+            border-radius: 8px;
+            padding: 8px;
+            margin: 4px 0;
+            width: 90%;
+            text-align: left;
+        }
+
+        .notification-app {
+            font-size: 9px;
+            color: #888;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .notification-title {
+            font-size: 11px;
+            font-weight: 500;
+            margin: 3px 0;
+        }
+
+        .notification-body {
+            font-size: 9px;
+            color: #aaa;
+        }
+
+        .media-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .track-info {
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .track-title {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .track-artist {
+            font-size: 10px;
+            color: #888;
+        }
+
+        .progress-bar {
+            width: 80%;
+            height: 3px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+            margin: 8px 0;
+        }
+
+        .progress-fill {
+            width: 40%;
+            height: 100%;
+            background: #2196F3;
+            border-radius: 2px;
+        }
+
+        .health-metric {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 0;
+            width: 100%;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .health-metric:last-child {
+            border-bottom: none;
+        }
+
+        .health-icon {
+            font-size: 16px;
+        }
+
+        .health-value {
+            font-size: 14px;
+            font-weight: 600;
+            margin-left: auto;
+        }
+
+        .health-label {
+            font-size: 10px;
+            color: #888;
+        }
+
+        .device-item {
+            background: rgba(255,255,255,0.08);
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin: 4px 0;
+            width: 90%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+        }
+
+        .device-signal {
+            font-size: 9px;
+            color: #888;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 30px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+        }
+
+        /* Watch Face Styles */
+        .watch-face {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .watch-face .time-display {
+            font-size: 42px;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .watch-face .date-display {
+            font-size: 11px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .watch-face .complications {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .complication {
+            text-align: center;
+        }
+
+        .complication-icon {
+            font-size: 16px;
+        }
+
+        .complication-value {
+            font-size: 10px;
+            margin-top: 2px;
+        }
+
+        .connection-indicator {
+            position: absolute;
+            bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 9px;
+            color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔗 BridgeSync WearOS UI Mockups</h1>
+
+    <div class="screens-container">
+        <!-- Watch Face with Complications -->
+        <div class="screen-wrapper">
+            <div class="screen-label">Watch Face (with BridgeSync Complication)</div>
+            <div class="watch">
+                <div class="watch-screen">
+                    <div class="watch-face">
+                        <div class="time-display">10:42</div>
+                        <div class="date-display">Wed, Nov 6</div>
+                        <div class="complications">
+                            <div class="complication">
+                                <div class="complication-icon">❤️</div>
+                                <div class="complication-value">72</div>
+                            </div>
+                            <div class="complication">
+                                <div class="complication-icon">👟</div>
+                                <div class="complication-value">5,432</div>
+                            </div>
+                            <div class="complication">
+                                <div class="complication-icon">🔗</div>
+                                <div class="complication-value" style="color: #4CAF50;">●</div>
+                            </div>
+                        </div>
+                        <div class="connection-indicator">
+                            <span class="status-dot green"></span>
+                            iPhone Connected
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Home Screen -->
+        <div class="screen-wrapper">
+            <div class="screen-label">Home Screen</div>
+            <div class="watch">
+                <div class="watch-screen">
+                    <div class="time">10:42</div>
+                    <div class="title">BridgeSync</div>
+                    
+                    <div class="card">
+                        <div style="display: flex; align-items: center; gap: 8px; justify-content: center;">
+                            <span class="status-dot green"></span>
+                            <span style="font-size: 11px;">Connected</span>
+                        </div>
+                        <div style="font-size: 9px; color: #888; margin-top: 4px;">iPhone 13</div>
+                    </div>
+
+                    <div class="chip success">
+                        <span class="chip-icon">🔔</span>
+                        <span>Notifications</span>
+                        <span style="margin-left: auto; color: #4CAF50;">●</span>
+                    </div>
+
+                    <div class="chip success">
+                        <span class="chip-icon">🎵</span>
+                        <span>Media Control</span>
+                        <span style="margin-left: auto; color: #4CAF50;">●</span>
+                    </div>
+
+                    <div class="chip success">
+                        <span class="chip-icon">❤️</span>
+                        <span>Health Sync</span>
+                        <span style="margin-left: auto; color: #4CAF50;">●</span>
+                    </div>
+                </div>
+                <div class="scroll-indicator"></div>
+            </div>
+        </div>
+
+        <!-- Connection Screen - Scanning -->
+        <div class="screen-wrapper">
+            <div class="screen-label">Connection - Scanning</div>
+            <div class="watch">
+                <div class="watch-screen">
+                    <div class="time">10:42</div>
+                    <div class="title">Connect</div>
+                    
+                    <div style="color: #2196F3; font-size: 11px; margin: 10px 0;">
+                        Scanning for iPhone...
+                    </div>
+
+                    <div style="margin: 15px 0;">
+                        <div class="spinner" style="width: 30px; height: 30px; border: 3px solid rgba(33,150,243,0.3); border-top-color: #2196F3; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                    </div>
+
+                    <button class="btn danger" style="margin-top: 10px;">Stop Scanning</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Connection Screen - Device Found -->
+        <div class="screen-wrapper">
+            <div class="screen-label">Connection - Device Found</div>
+            <div class="watch">
+                <div class="watch-screen">
+                    <div class="time">10:42</div>
+                    <div class="title">Connect</div>
+                    
+                    <div style="color: #888; font-size: 10px; margin: 5px 0;">Found Devices</div>
+
+                    <div class="device-item">
+                        <span>📱</span>
+                        <div>
+                            <div>iPhone 13</div>
+                            <div class="device-signal">-45 dBm</div>
+                        </div>
+                        <span style="margin-left: auto; color: #4CAF50;">›</span>
+                    </div>
+
+                    <div class="device-item">
+                        <span>📱</span>
+                        <div>
+                            <div>iPhone 12</div>
+                            <div class="device-signal">-62 dBm</div>
+                        </div>
+                        <span style="margin-left: auto; color: #888;">›</span>
+                    </div>
+
+                    <button class="btn secondary" style="margin-top: 10px;">Scan Again</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications Screen -->
+        <div class="screen-wrapper">
+            <div class="screen-label">Notifications</div>
+            <div class="watch">
+                <div class="watch-screen">
+                    <div class="time">10:42</div>
+                    <div class="title">Notifications</div>
+                    
+                    <div class="notification-item">
+                        <div class="notification-app">
+                            <span style="color: #25D366;">●</span>
+                            WhatsApp
+                            <span style="margin-left: auto;">2m</span>
+                        </div>
+                        <div class="notification-title">John Doe</div>
+                        <div class="notification-body">Hey, are you coming to the meeting?</div>
+                    </div>
+
+                    <div class="notification-item">
+                        <div class="notification-app">
+                            <span style="color: #1DA1F2;">●</span>
+                            Messages
+                            <span style="margin-left: auto;">15m</span>
+                        </div>
+                        <div class="notification-title">Mom</div>
+                        <div class="notification-body">Call me when you get a chance</div>
+                    </div>
+
+                    <div class="notification-item">
+                        <div class="notification-app">
+                            <span style="color: #EA4335;">●</span>
+                            Gmail
+                            <span style="margin-left: auto;">1h</span>
+                        </div>
+                        <div class="notification-title">Project Update</div>
+                        <div class="notification-body">The deadline has been...</div>
+                    </div>
+                </div>
+                <div class="scroll-indicator"></div>
+            </div>
+        </div>
+
+        <!-- Media Screen -->
+        <div class="screen-wrapper">
+            <div class="screen-label">Media Control</div>
+            <div class="watch">
+                <div class="watch-screen">
+                    <div class="time">10:42</div>
+                    
+                    <div style="font-size: 10px; color: #2196F3; margin-top: 15px;">Spotify</div>
+                    
+                    <div class="track-info">
+                        <div class="track-title">Blinding Lights</div>
+                        <div class="track-artist">The Weeknd</div>
+                        <div style="font-size: 9px; color: #666;">After Hours</div>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; width: 80%; font-size: 9px; color: #888;">
+                        <span>1:24</span>
+                        <span>3:20</span>
+                    </div>
+
+                    <div class="media-controls">
+                        <button class="btn-round secondary">⏮</button>
+                        <button class="btn-round primary" style="width: 50px; height: 50px; font-size: 20px;">⏸</button>
+                        <button class="btn-round secondary">⏭</button>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px;">
+                        <span>🔉</span>
+                        <span style="color: #888;">Volume</span>
+                        <span>🔊</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Screen -->
+        <div class="screen-wrapper">
+            <div class="screen-label">Health Data</div>
+            <div class="watch">
+                <div class="watch-screen">
+                    <div class="time">10:42</div>
+                    <div class="title">Health</div>
+                    
+                    <div class="card" style="padding: 8px;">
+                        <div class="health-metric">
+                            <span class="health-icon">👟</span>
+                            <span class="health-label">Steps</span>
+                            <span class="health-value">5,432</span>
+                        </div>
+                        <div class="health-metric">
+                            <span class="health-icon">❤️</span>
+                            <span class="health-label">Heart Rate</span>
+                            <span class="health-value" style="color: #F44336;">72 <small>bpm</small></span>
+                        </div>
+                        <div class="health-metric">
+                            <span class="health-icon">🔥</span>
+                            <span class="health-label">Calories</span>
+                            <span class="health-value">287 <small>kcal</small></span>
+                        </div>
+                        <div class="health-metric">
+                            <span class="health-icon">📍</span>
+                            <span class="health-label">Distance</span>
+                            <span class="health-value">4.1 <small>km</small></span>
+                        </div>
+                        <div class="health-metric">
+                            <span class="health-icon">🏢</span>
+                            <span class="health-label">Floors</span>
+                            <span class="health-value">12</span>
+                        </div>
+                    </div>
+
+                    <button class="btn" style="margin-top: 8px; font-size: 10px;">🔄 Sync Now</button>
+                </div>
+                <div class="scroll-indicator"></div>
+            </div>
+        </div>
+
+        <!-- Settings Screen -->
+        <div class="screen-wrapper">
+            <div class="screen-label">Settings</div>
+            <div class="watch">
+                <div class="watch-screen">
+                    <div class="time">10:42</div>
+                    <div class="title">Settings</div>
+                    
+                    <div class="chip">
+                        <span class="chip-icon">🔔</span>
+                        <span>Notifications</span>
+                        <span style="margin-left: auto;">›</span>
+                    </div>
+
+                    <div class="chip">
+                        <span class="chip-icon">❤️</span>
+                        <span>Health Sync</span>
+                        <span style="margin-left: auto;">›</span>
+                    </div>
+
+                    <div class="card" style="margin-top: 10px;">
+                        <div style="font-size: 11px; text-align: center;">BridgeSync</div>
+                        <div style="font-size: 9px; color: #888; text-align: center;">Version 1.0.0</div>
+                    </div>
+
+                    <div style="font-size: 9px; color: #666; margin-top: 8px; text-align: center;">
+                        ANCS • AMS • Health
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Disconnected State -->
+        <div class="screen-wrapper">
+            <div class="screen-label">Home - Disconnected</div>
+            <div class="watch">
+                <div class="watch-screen">
+                    <div class="time">10:42</div>
+                    <div class="title">BridgeSync</div>
+                    
+                    <div class="card">
+                        <div style="display: flex; align-items: center; gap: 8px; justify-content: center;">
+                            <span class="status-dot gray"></span>
+                            <span style="font-size: 11px; color: #888;">Disconnected</span>
+                        </div>
+                    </div>
+
+                    <button class="btn primary" style="margin-top: 15px;">
+                        🔍 Connect to iPhone
+                    </button>
+
+                    <div class="chip" style="margin-top: 10px; opacity: 0.5;">
+                        <span class="chip-icon">🔔</span>
+                        <span>Notifications</span>
+                        <span style="margin-left: auto; color: #888;">○</span>
+                    </div>
+
+                    <div class="chip" style="opacity: 0.5;">
+                        <span class="chip-icon">🎵</span>
+                        <span>Media Control</span>
+                        <span style="margin-left: auto; color: #888;">○</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</body>
+</html>
