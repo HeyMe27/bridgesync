@@ -147,15 +147,21 @@ class HealthKitManager: ObservableObject {
         date: Date,
         bundleId: String
     ) async throws {
+        // Skip zero values to avoid cluttering HealthKit
+        guard value > 0 else { return }
+        
         let quantityType = HKQuantityType(type)
         let quantity = HKQuantity(unit: unit, doubleValue: value)
         
-        // Create unique ID to prevent duplicates
-        let externalUUID = UUID()
+        // Create deterministic ID based on data content to prevent duplicates
+        // Same data will always generate the same sync identifier
+        let syncId = "\(bundleId).\(type.rawValue).\(Int(date.timeIntervalSince1970)).\(Int(value))"
+        
         let metadata: [String: Any] = [
-            HKMetadataKeyExternalUUID: externalUUID.uuidString,
-            HKMetadataKeySyncIdentifier: "\(bundleId).\(date.timeIntervalSince1970)",
-            HKMetadataKeySyncVersion: 1
+            HKMetadataKeyExternalUUID: syncId,
+            HKMetadataKeySyncIdentifier: syncId,
+            HKMetadataKeySyncVersion: 1,
+            "BridgeSyncSource": "GalaxyWatch"
         ]
         
         let sample = HKQuantitySample(
